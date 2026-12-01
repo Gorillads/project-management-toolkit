@@ -62,6 +62,13 @@ owner, at most one per task. In the CSV, owners share the Owner column,
 separated by spaces, the primary marked `*` (e.g. `P2* P4
 group:Steering_committee`).
 
+The **example project** (ERP rollout) is a complete project: every tool is
+switched on and filled in, the development checklist is 13 of 13, the logic
+check finds no gaps, and it shows shared and group ownership, open and
+decided decisions, team groups, RACI with group columns, and stakeholder
+analyses. A browser that saved an older version of the example gets the
+new one.
+
 ## Arrange each tab
 
 Every core tab (Overview, Purpose & success, Actors, Risks) is made of

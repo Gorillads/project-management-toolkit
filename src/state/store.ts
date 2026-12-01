@@ -215,11 +215,14 @@ export const useStore = create<AppStore>()(
     }),
     {
       name: STORAGE_KEY,
-      version: 3,
+      version: 4,
       // v2: the app starts simple. Existing projects keep all their data but
       // show only the core tools until add-ons are switched on again.
       migrate: (state, version) => {
         const s = state as { projects?: Record<string, Project> };
+        // v4: the example project is rebuilt as a complete project showing
+        // every feature; a saved copy of the old example is replaced.
+        if (version < 4 && s.projects?.example) { s.projects.example = exampleProject(); return state as AppStore; }
         if (version < 2 && s.projects) for (const p of Object.values(s.projects)) p.enabled = ["overview", "actors", "risks"];
         // v3: the purpose is an item in the Purpose tab, not the Overview's
         // description. Copy the old text into a purpose goal once, put the

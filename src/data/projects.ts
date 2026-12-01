@@ -1,5 +1,5 @@
 import type { Analysis, Lang, Lens, Project, Risk, Stakeholder } from "../model/types";
-import { DEFAULT_R_DIMS, DEFAULT_S_DIMS, DEFAULT_TOOLS, L } from "./catalog";
+import { DEFAULT_R_DIMS, DEFAULT_S_DIMS, DEFAULT_TOOLS, L, TOOLS } from "./catalog";
 import { tplById } from "./templates";
 
 export const S_CATS = ["Internal", "Investors", "Customers", "Partners", "Authorities & reps"];
@@ -100,15 +100,18 @@ export function exampleProject(): Project {
     ["P8", "Omar Said", "E-commerce lead", "Project team", "Example Trading", "Webshop integration", ""],
     ["P9", "Hanne Juhl", "CFO", "Steering committee", "Example Trading", "Project sponsor and budget owner", "S1"],
     ["P10", "Peter Friis", "CEO", "Steering committee", "Example Trading", "Chairs steering committee, owner relations", ""],
-    ["P11", "Lisbeth Krog", "Investment director", "Investors", "Pension fund", "Board member, approves programme budget", "S6"],
-    ["P12", "Niels Bach", "Family representative", "Investors", "Founding family", "Board member", "S7"],
-    ["P13", "Maria Thomsen", "Account manager", "Investors", "Bank", "Covenant reporting", "S8"],
-    ["P14", "Erik Strand", "Partner", "Investors", "Venture fund", "Board observer", "S9"],
-    ["P15", "Jens Olsen", "Purchasing manager", "Customers", "Largest key account", "Voice of the top 20 accounts", "S10"],
-    ["P16", "Tobias Weiss", "Delivery lead", "Partners", "ERP vendor", "Vendor team and configuration", "S14"],
-    ["P17", "Camilla Dahl", "Integration manager", "Partners", "3PL partner", "Label and booking API", "S15"],
-    ["P18", "Bo Mikkelsen", "Chair", "Authorities & reps", "Works council", "Employee consultation", "S16"],
-    ["P19", "Rikke Sand", "Audit partner", "Authorities & reps", "Audit firm", "Signs off migration", "S17"],
+    ["P11", "Lisbeth Krog", "Investment director", "Steering committee", "Pension fund", "Board member, approves programme budget", "S6"],
+    ["P12", "Niels Bach", "Family representative", "Stakeholder contacts", "Founding family", "Board member", "S7"],
+    ["P13", "Maria Thomsen", "Account manager", "Stakeholder contacts", "Bank", "Covenant reporting", "S8"],
+    ["P14", "Erik Strand", "Partner", "Stakeholder contacts", "Venture fund", "Board observer", "S9"],
+    ["P15", "Jens Olsen", "Purchasing manager", "Stakeholder contacts", "Largest key account", "Voice of the top 20 accounts", "S10"],
+    ["P16", "Tobias Weiss", "Delivery lead", "Stakeholder contacts", "ERP vendor", "Vendor team and configuration", "S14"],
+    ["P17", "Camilla Dahl", "Integration manager", "Stakeholder contacts", "3PL partner", "Label and booking API", "S15"],
+    ["P18", "Bo Mikkelsen", "Chair", "Stakeholder contacts", "Works council", "Employee consultation", "S16"],
+    ["P19", "Rikke Sand", "Audit partner", "Stakeholder contacts", "Audit firm", "Signs off migration", "S17"],
+    ["P20", "Sofie Lind", "Finance key user", "Key users", "Example Trading", "Tests finance processes, trains colleagues", "S3"],
+    ["P21", "Mads Krogh", "Warehouse super-user", "Key users", "Example Trading", "Tests the scanner flow, coaches the night shift", "S4"],
+    ["P22", "Nadia Berg", "Sales key user", "Key users", "Example Trading", "Tests order handling and invoicing", "S5"],
   ]) as string[][]).map(([id, title, role, group, org, resp, s]) => ({ id, title, role, group, org, resp, links: [], stakeholder: s || undefined }));
 
   const R: Risk[] = ([
@@ -128,7 +131,10 @@ export function exampleProject(): Project {
   ] as [string, string, string, string[], string, string, string, number[]][]).map(([id, title, cat, links, owner, mit, status, sc]) => ({ id, title, cat, links, owners: [owner], owner, mit, status, sc: rd(sc) }));
   // Some risks are shared: data migration has a primary owner and a second
   // owner from finance; invoicing is shared with no one in charge.
-  const shared: Record<string, [string[], string | undefined]> = { R4: [["P2", "P4"], "P2"], R6: [["P4", "P6"], undefined], R10: [["P9", "P1"], "P9"] };
+  const shared: Record<string, [string[], string | undefined]> = {
+    R2: [["P4", "group:Key users"], "P4"], R3: [["P3", "P7", "P21"], "P3"], R4: [["P2", "P4"], "P2"], R6: [["P4", "P6"], undefined],
+    R9: [["group:Steering committee", "P1"], "group:Steering committee"], R10: [["P9", "P1"], "P9"], R13: [["P10", "P9"], "P10"],
+  };
   for (const r of R) { const s = shared[r.id]; if (s) { r.owners = s[0]; r.owner = s[1]; } }
 
   // Why each risk could happen, and how hard it would hit resources (price
@@ -162,14 +168,14 @@ export function exampleProject(): Project {
       outScope: "Payroll, CRM replacement, EDI for wholesale customers.",
       budgetNote: "5.9M DKK including 0.5M contingency.",
       goLive: "2027-05-03",
-      links: ["P9", "S6", "S7", "B1", "B2", "B3", "B4", "M5"],
+      links: ["P9", "P10", "S6", "S7", "B1", "B2", "B3", "B4", "M1", "M5"],
     },
     stakeholders: S,
     people: P,
     risks: R,
     issues: [
       { id: "I1", title: "Test environment down for 4 days", prio: "High", status: "Open", owners: ["P2"], from: "R1", links: ["S14", "S2"] },
-      { id: "I2", title: "Chart of accounts mapping disputed", prio: "High", status: "In progress", owners: ["P4"], from: "R4", links: ["S3", "S17"] },
+      { id: "I2", title: "Chart of accounts mapping disputed", prio: "High", status: "In progress", owners: ["P4", "P19"], owner: "P4", from: "R4", links: ["S3", "S17"] },
       { id: "I3", title: "Night shift missed scanner training", prio: "Medium", status: "Open", owners: ["P3"], from: "R3", links: ["S4"] },
       { id: "I4", title: "Vendor invoices 12 extra configuration days", prio: "Medium", status: "Escalated", owners: ["P1"], from: "R5", links: ["S14", "D3"] },
     ],
@@ -194,7 +200,11 @@ export function exampleProject(): Project {
           { id: "o1", text: "Migrate all open items plus two years of history", pro: "Users find old orders in the new system", con: "Two more dry runs", tri: { fin: 1, sched: 2, res: 2 } },
           { id: "o2", text: "Migrate open items only; archive the rest read-only", pro: "Smaller, cleaner migration", con: "Two systems to look in for a while", tri: { fin: 1, sched: 0, res: 1 } },
         ] },
-      { id: "D6", title: "Buy or lease the warehouse scanners?", status: "Open", date: "", owners: ["P7"], due: "2027-01-10", links: ["DL3", "R13"], options: [] },
+      { id: "D6", title: "Buy or lease the warehouse scanners?", status: "Open", date: "", owners: ["P7", "P9"], owner: "P9", due: "2027-01-10", links: ["DL3", "R13", "SC4"],
+        options: [
+          { id: "o1", text: "Buy 40 scanners", pro: "Cheapest over five years", con: "380k DKK up front, in the year owners want cost cuts", tri: { fin: 2, sched: 0, res: 0 } },
+          { id: "o2", text: "Lease for three years with service", pro: "No up-front cost; broken units swapped next day", con: "About 15% more over five years", tri: { fin: 1, sched: 0, res: 0 } },
+        ] },
     ],
     assumptions: [
       { id: "A1", kind: "Assumption", title: "Vendor keeps the same consultant team", status: "Unverified", links: ["R1", "S14"] },
@@ -217,20 +227,20 @@ export function exampleProject(): Project {
     tasks: [
       { id: "T1", title: "Weekly vendor checkpoint", col: "doing", owners: ["P1"], links: ["R1", "S14"] },
       { id: "T2", title: "Book test windows outside close", col: "done", owners: ["P4"], links: ["R2"] },
-      { id: "T3", title: "Appoint super-users per shift", col: "doing", owners: ["P3"], links: ["R3"] },
+      { id: "T3", title: "Appoint super-users per shift", col: "doing", owners: ["P3", "group:Key users"], owner: "P3", links: ["R3"] },
       { id: "T4", title: "Migration dry run 2", col: "todo", owners: ["P2"], links: ["R4", "M3"] },
       { id: "T5", title: "Set up change board", col: "done", owners: ["P1"], links: ["R5"] },
       { id: "T6", title: "Plan parallel invoicing", col: "todo", owners: ["P4"], links: ["R6", "M5"] },
       { id: "T7", title: "Brief works council", col: "todo", owners: ["P5"], links: ["R7", "D4"] },
       { id: "T8", title: "Build mock webshop API", col: "doing", owners: ["P8"], links: ["R8"] },
-      { id: "T9", title: "Covenant waiver meeting with bank", col: "todo", owners: ["P9"], links: ["R10", "A4"] },
+      { id: "T9", title: "Covenant waiver meeting with bank", col: "todo", owners: ["P9", "P13"], owner: "P9", links: ["R10", "A4"] },
       { id: "T10", title: "Call plan for top 20 accounts", col: "todo", owners: ["P6"], links: ["R12", "S10"] },
     ],
     benefits: [
-      { id: "B1", title: "Month-end close from 8 to 4 days", kpi: "Days to close", owners: ["P4"], links: ["M5", "S3"] },
+      { id: "B1", title: "Month-end close from 8 to 4 days", kpi: "Days to close", owners: ["P4", "P9"], owner: "P4", links: ["M5", "S3"] },
       { id: "B2", title: "Inventory accuracy from 92% to 99%", kpi: "Cycle count match", owners: ["P7"], links: ["R3", "S4"] },
       { id: "B3", title: "Invoice errors halved", kpi: "Credit notes per month", owners: ["P6"], links: ["R6", "S10"] },
-      { id: "B4", title: "Licence and hosting cost down 15%", kpi: "Annual IT run cost", owners: ["P9"], links: ["S6", "R13"] },
+      { id: "B4", title: "Licence and hosting cost down 15%", kpi: "Annual IT run cost", owners: ["group:Steering committee", "P9"], owner: "P9", links: ["S6", "R13"] },
     ],
     lessons: [
       { id: "L1", title: "Book key users before the vendor contract is signed", source: "Previous CRM project", links: ["R2"] },
@@ -242,7 +252,7 @@ export function exampleProject(): Project {
       { id: "W2", code: "2", title: "Design and configuration", owners: ["P2"], start: "2026-09-15", end: "2027-01-20", progress: 60, links: ["R1", "S14"] },
       { id: "W3", code: "3", title: "Data", owners: ["P2", "P4", "group:Project team"], owner: "P2", start: "2026-11-01", end: "2027-04-15", progress: 20, links: ["R4", "M3"] },
       { id: "W4", code: "4", title: "Integrations", owners: ["P8"], start: "2026-11-15", end: "2027-03-01", progress: 15, links: ["R8", "R11", "D2"] },
-      { id: "W5", code: "5", title: "Change and training", owners: ["P3"], start: "2027-01-01", end: "2027-04-10", progress: 0, links: ["R3", "M4"] },
+      { id: "W5", code: "5", title: "Change and training", owners: ["P3", "group:Key users"], owner: "P3", start: "2027-01-01", end: "2027-04-10", progress: 0, links: ["R3", "M4"] },
       { id: "W6", code: "6", title: "Go-live and hypercare", owners: ["P1"], start: "2027-04-25", end: "2027-06-30", progress: 0, links: ["M5", "D1", "R12"] },
     ],
     goals: [
@@ -250,18 +260,18 @@ export function exampleProject(): Project {
     ],
     criteria: [
       { id: "SC1", title: "Month-end close in 4 working days", target: "≤ 4 days (today 8)", status: "Agreed", owners: ["P4"], serves: ["G1"], links: ["B1"] },
-      { id: "SC2", title: "Migrated balances reconcile to the cent", target: "0 unexplained differences", status: "Draft", owners: ["P2"], parent: "SC1", serves: [], links: ["R4"] },
-      { id: "SC3", title: "Invoice errors halved", target: "≤ 15 credit notes / month", status: "Draft", owners: ["P6", "P4"], serves: ["G1"], links: ["B3"] },
+      { id: "SC2", title: "Migrated balances reconcile to the cent", target: "0 unexplained differences", status: "Agreed", owners: ["P2", "P19"], owner: "P2", parent: "SC1", serves: [], links: ["R4"] },
+      { id: "SC3", title: "Invoice errors halved", target: "≤ 15 credit notes / month", status: "Agreed", owners: ["P6", "P4"], serves: ["G1"], links: ["B3"] },
       { id: "SC5", title: "Orders flow without manual re-entry", target: "100% of webshop and EDI orders", status: "Agreed", owners: ["P8"], serves: ["G1"], links: [] },
-      { id: "SC4", title: "Inventory accuracy 99%", target: "≥ 99% cycle-count match", status: "Draft", owners: ["P7"], serves: ["G1"], links: ["B2"] },
+      { id: "SC4", title: "Inventory accuracy 99%", target: "≥ 99% cycle-count match", status: "Agreed", owners: ["P7"], serves: ["G1"], links: ["B2"] },
     ],
     deliverables: [
       { id: "DL1", title: "Configured finance module", owners: ["P2", "P4"], owner: "P2", due: "2027-01-20", status: "Agreed", serves: ["SC1", "SC3"], links: ["R1"] },
-      { id: "DL2", title: "Migrated and reconciled ledgers", owners: ["P2"], due: "2027-03-05", status: "Draft", serves: ["SC2"], links: ["R4", "M3"] },
-      { id: "DL5", title: "Trained super-users on every shift", owners: ["P3"], due: "2027-04-10", status: "Draft", serves: ["SC3", "SC4"], links: ["R2"] },
-      { id: "DL6", title: "Training material and quick guides", owners: ["P3"], due: "2027-03-20", status: "Draft", parent: "DL5", serves: [], links: [] },
+      { id: "DL2", title: "Migrated and reconciled ledgers", owners: ["P2", "P4"], owner: "P2", due: "2027-03-05", status: "Agreed", serves: ["SC2"], links: ["R4", "M3"] },
+      { id: "DL5", title: "Trained super-users on every shift", owners: ["P3", "group:Key users"], owner: "P3", due: "2027-04-10", status: "Agreed", serves: ["SC3", "SC4"], links: ["R2"] },
+      { id: "DL6", title: "Training material and quick guides", owners: ["P3", "P20", "P21"], owner: "P3", due: "2027-03-20", status: "Agreed", parent: "DL5", serves: [], links: [] },
       { id: "DL4", title: "Webshop and 3PL integrations", owners: ["P8"], due: "2027-02-28", status: "Agreed", serves: ["SC5", "SC4"], links: ["R8", "R11"] },
-      { id: "DL3", title: "Scanner workflow in the warehouse", owners: ["P7"], due: "2027-04-10", status: "Draft", serves: ["SC4"], links: ["R3"] },
+      { id: "DL3", title: "Scanner workflow in the warehouse", owners: ["P7", "P21"], owner: "P7", due: "2027-04-10", status: "Agreed", serves: ["SC4"], links: ["R3"] },
     ],
     budget: [
       { id: "BU1", area: "Licences", plan: 1200, act: 1200, fc: 1200, fileId: "F1", range: "Summary!C4", links: [] },
@@ -277,13 +287,14 @@ export function exampleProject(): Project {
       { id: "F3", name: "Timesheets_Q4.xlsx", ext: "XLSX", where: "HR system export", synced: "2026-11-22", note: "Internal hours, priced" },
     ],
     raci: [
-      { id: "X1", task: "Approve scope and budget", a: { P9: "A", P10: "C", P11: "C", P1: "R", P2: "C" } },
-      { id: "X2", task: "Configure ERP", a: { P16: "R", P2: "A", P4: "C", P1: "I" } },
-      { id: "X3", task: "Migrate data", a: { P2: "R", P4: "A", P19: "C", P16: "C" } },
-      { id: "X4", task: "Train users", a: { P3: "R", P7: "R", P18: "C", P9: "I" } },
-      { id: "X5", task: "Go-live decision", a: { P9: "A", P1: "R", P2: "C", P4: "C", P10: "I" } },
+      { id: "X1", task: "Approve scope and budget", a: { "group:Steering committee": "A", P9: "R", P1: "R", P2: "C" } },
+      { id: "X2", task: "Agree success criteria and deliverables", a: { P9: "A", P1: "R", P4: "C", P7: "C", "group:Key users": "C", "group:Steering committee": "I" } },
+      { id: "X3", task: "Configure ERP", a: { P16: "R", P2: "A", P4: "C", "group:Key users": "C", P1: "I" } },
+      { id: "X4", task: "Migrate data", a: { P2: "A", P4: "R", P16: "R", P19: "C" } },
+      { id: "X5", task: "Train users", a: { P3: "A", "group:Key users": "R", P7: "R", P18: "C", P9: "I" } },
+      { id: "X6", task: "Go-live decision", a: { "group:Steering committee": "A", P9: "R", P1: "R", P2: "C", P4: "C" } },
     ],
-    raciPeople: ["P1", "P2", "P3", "P4", "P7", "P9", "P10", "P11", "P16", "P18", "P19"],
+    raciPeople: ["group:Steering committee", "P9", "P1", "P2", "P3", "P4", "P7", "group:Key users", "P16", "P18", "P19"],
     swot: {
       s: [{ id: "sw1", text: "Committed sponsor with budget authority", links: ["P9"] }, { id: "sw2", text: "Finance team already trained in process design", links: ["S3"] }],
       w: [{ id: "sw3", text: "Warehouse staff sceptical of scanners", links: ["R3", "S4"] }, { id: "sw4", text: "Thin internal IT bench", links: ["S2", "R2"] }],
@@ -291,7 +302,9 @@ export function exampleProject(): Project {
       t: [{ id: "sw7", text: "Vendor capacity", links: ["R1"] }, { id: "sw8", text: "Loan covenant timing", links: ["R10"] }, { id: "sw9", text: "Key account churn", links: ["R12"] }],
     },
     analyses: defaultAnalyses(S, "en"),
-    enabled: [...DEFAULT_TOOLS],
+    pGroups: ["Project team", "Steering committee", "Key users", "Stakeholder contacts"],
+    // The example shows every tool, filled in.
+    enabled: TOOLS.map((t) => t.id),
   };
 }
 

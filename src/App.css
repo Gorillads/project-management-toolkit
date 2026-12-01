@@ -670,3 +670,4 @@ dialog.wizard::backdrop { background: rgba(20,24,31,.5); }
 .link-chip.is-group { border-style: solid; background: color-mix(in srgb, var(--accent) 10%, var(--panel)); }
 .link-chip.is-group .grp-label { padding: 2px 8px; font-size: 12px; white-space: nowrap; }
 .link-chip.is-group .grp-label::before { content: "👥 "; font-size: 11px; }
+.charter-purpose { font-weight: 600; font-size: 15px; margin: 4px 0 8px; }

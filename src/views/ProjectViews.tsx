@@ -210,7 +210,8 @@ export function TemplatesView() {
 }
 
 export function CharterView() {
-  const { p, T, update } = useApp();
+  const { p, T, update, go } = useApp();
+  const purpose = p.goals[0];
   const field = (k: "purpose" | "inScope" | "outScope" | "budgetNote", label: string, wide?: boolean) => (
     <div className={"box" + (wide ? " wide" : "")}>
       <label className="sub-h m0" htmlFor={"ch-" + k}>{label}</label>
@@ -221,7 +222,14 @@ export function CharterView() {
     <>
       <ViewHead id="charter" />
       <div className="canvas">
-        {field("purpose", T.purpose, true)}
+        {/* The purpose and its success criteria live in the Purpose tab; the
+            charter shows them so it reads as one page. */}
+        <div className="box wide">
+          <div className="card-head"><span className="sub-h m0">{T.purpose}</span><button type="button" className="btn ghost small" onClick={() => go("purpose")}>{T.editInPurpose} →</button></div>
+          <p className="charter-purpose m0">{purpose?.title || <span className="muted">{T.pu.gapPurpose}</span>}</p>
+          {p.criteria.length > 0 && <div className="chips">{p.criteria.filter((c) => !c.parent).map((c) => <Chip key={c.id} id={c.id} full />)}</div>}
+        </div>
+        {field("purpose", T.description, true)}
         {field("inScope", T.inScope)}
         {field("outScope", T.outScope)}
         {field("budgetNote", T.budgetNote)}
