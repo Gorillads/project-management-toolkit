@@ -671,3 +671,9 @@ dialog.wizard::backdrop { background: rgba(20,24,31,.5); }
 .link-chip.is-group .grp-label { padding: 2px 8px; font-size: 12px; white-space: nowrap; }
 .link-chip.is-group .grp-label::before { content: "👥 "; font-size: 11px; }
 .charter-purpose { font-weight: 600; font-size: 15px; margin: 4px 0 8px; }
+.ex-note { display: flex; flex-direction: column; gap: 6px; }
+.ex-range { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 12.5px; }
+.ex-step { padding: 2px 8px; border: 1px solid var(--border); border-radius: 999px; color: var(--text-soft); }
+.ex-step.on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.wz-examples { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-top: 8px; }
+button.ex-step { background: var(--panel); cursor: pointer; font: inherit; font-size: 12.5px; } button.ex-step:hover { border-color: var(--accent); color: var(--accent); }

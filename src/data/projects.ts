@@ -1,4 +1,4 @@
-import type { Analysis, Lang, Lens, Project, Risk, Stakeholder } from "../model/types";
+import type { Analysis, L10n, Lang, Lens, Project, Risk, Stakeholder } from "../model/types";
 import { DEFAULT_R_DIMS, DEFAULT_S_DIMS, DEFAULT_TOOLS, L, TOOLS } from "./catalog";
 import { tplById } from "./templates";
 
@@ -159,7 +159,7 @@ export function exampleProject(): Project {
   return {
     ...base,
     id: "example",
-    name: "ERP rollout (example)",
+    name: "ERP rollout (large example)",
     org: "Example Trading A/S",
     phase: 2,
     charter: {
@@ -309,3 +309,127 @@ export function exampleProject(): Project {
 }
 
 export const EXAMPLE_NOTE = L("Example data. All names are fictional.", "Eksempeldata. Alle navne er fiktive.");
+
+/** Helpers for the small examples: a stakeholder scored on power and
+ *  interest, and a risk with probability and its triangle consequences. */
+const stake = (id: string, title: string, cat: string, type: "Internal" | "External", need: string, power: number, interest: number): Stakeholder =>
+  ({ id, title, cat, type, org: "", need, links: [], sc: { ...scoreAll(DEFAULT_S_DIMS), power, interest, influence: power, affected: interest } });
+const risk = (id: string, title: string, cat: string, cause: string, consequence: string, p: number, [fin, sched, res]: number[], owners: string[], mit: string, links: string[], owner?: string): Risk =>
+  ({ id, title, cat, cause, consequence, mit, status: "Open", owners, ...(owner ? { owner } : {}), links, sc: { ...scoreAll(DEFAULT_R_DIMS), p, fin, sched, res, i: Math.max(1, fin, sched, res) } });
+
+/** Very simple example: a team summer party. Only the core is used: one
+ *  purpose, two success criteria, two deliverables, two people, two
+ *  stakeholder groups and two risks. An hour of shaping, then start. */
+export function simpleExample(): Project {
+  const base = projectFromTemplate("event", "en", "Team summer party");
+  const S = [
+    stake("S1", "Colleagues", "Internal", "Internal", "A relaxed afternoon, easy to get to and home from", 2, 5),
+    stake("S2", "Management", "Internal", "Internal", "Approves the 25,000 DKK budget", 5, 3),
+  ];
+  return {
+    ...base,
+    id: "example-simple",
+    name: "Team summer party (simple example)",
+    org: "Example Trading A/S",
+    charter: { ...base.charter, purpose: "A summer party for the 40 people in the office, on a Friday afternoon in June." },
+    goals: [{ id: "G1", title: "The whole team gets to know each other better outside work", links: [] }],
+    criteria: [
+      { id: "SC1", title: "Most of the team comes", target: "At least 30 of 40 colleagues attend", status: "Agreed", serves: ["G1"], owners: ["P1"], links: ["S1"] },
+      { id: "SC2", title: "It stays within budget", target: "≤ 25,000 DKK", status: "Agreed", serves: ["G1"], owners: ["P1"], links: ["S2"] },
+    ],
+    deliverables: [
+      { id: "DL1", title: "Venue booked with food and drinks", owners: ["P1", "P2"], owner: "P1", due: "2027-05-01", status: "Agreed", serves: ["SC1", "SC2"], links: [] },
+      { id: "DL2", title: "Invitation sent four weeks ahead", owners: ["P2"], due: "2027-05-14", status: "Agreed", serves: ["SC1"], links: [] },
+    ],
+    people: [
+      { id: "P1", title: "Anna Holm", role: "Organiser", group: "Project team", org: "Example Trading", resp: "Venue, budget", links: [] },
+      { id: "P2", title: "Jakob Riis", role: "Helper", group: "Project team", org: "Example Trading", resp: "Invitation, sign-ups", links: [] },
+    ],
+    stakeholders: S,
+    risks: [
+      risk("R1", "Heavy rain on the day", "External", "The venue is a garden with no cover", "Guests leave early or do not come", 2, [1, 0, 1], ["P1"], "Book a venue with an indoor room or a tent", ["S1", "DL1"]),
+      risk("R2", "Many colleagues are already on holiday", "Organisational", "The date is close to the school summer holidays", "Fewer than 30 attend", 3, [0, 0, 2], ["P2"], "Ask for the date in a quick poll before booking", ["S1", "SC1"]),
+    ],
+    analyses: defaultAnalyses(S, "en"),
+    pGroups: ["Project team"],
+    sCats: ["Internal"],
+    enabled: [...DEFAULT_TOOLS],
+  };
+}
+
+/** Small example: a new website for a local bakery. The core plus a
+ *  decision log: a few more people and risks, and two decisions to make,
+ *  but no budget, schedule or RACI. */
+export function smallExample(): Project {
+  const base = projectFromTemplate("marketing", "en", "New bakery website");
+  const S = [
+    stake("S1", "Bakery owner", "Internal", "Internal", "More orders without more phone calls", 5, 5),
+    stake("S2", "Shop staff", "Internal", "Internal", "Fewer phone orders to note down by hand", 2, 4),
+    stake("S3", "Regular customers", "Customers", "External", "Order a cake online and pick it up", 2, 4),
+    stake("S4", "Web agency", "Partners", "External", "Clear content and decisions on time", 3, 3),
+  ];
+  return {
+    ...base,
+    id: "example-small",
+    name: "Bakery website (small example)",
+    org: "Holm's Bakery",
+    charter: { ...base.charter, purpose: "Replace the old one-page website with a site where customers can see the range and pre-order cakes for pick-up." },
+    goals: [{ id: "G1", title: "Customers can find the bakery and pre-order cakes online, so the shop spends less time on the phone", links: [] }],
+    criteria: [
+      { id: "SC1", title: "Customers pre-order online", target: "≥ 40 online orders a month after three months", status: "Agreed", serves: ["G1"], owners: ["P1"], links: ["S3"] },
+      { id: "SC2", title: "Fewer phone orders", target: "Phone orders halved", status: "Agreed", serves: ["G1"], owners: ["P1", "P2"], owner: "P1", links: ["S2"] },
+      { id: "SC3", title: "The site is easy to keep up to date", target: "Staff change the weekly specials in under 10 minutes", status: "Agreed", serves: ["G1"], owners: ["P2"], links: [] },
+    ],
+    deliverables: [
+      { id: "DL1", title: "New website with the range and opening hours", owners: ["P3"], due: "2027-03-01", status: "Agreed", serves: ["SC1"], links: ["S4"] },
+      { id: "DL2", title: "Pre-order form with pick-up time", owners: ["P3", "P1"], owner: "P3", due: "2027-03-01", status: "Agreed", serves: ["SC1", "SC2"], links: ["S4"] },
+      { id: "DL3", title: "Photos of the range", owners: ["P4"], due: "2027-02-01", status: "Agreed", serves: ["SC1"], parent: "DL1", links: [] },
+      { id: "DL4", title: "Short guide for staff", owners: ["P3", "P2"], owner: "P3", due: "2027-03-01", status: "Agreed", serves: ["SC3"], links: [] },
+    ],
+    people: [
+      { id: "P1", title: "Karen Holm", role: "Owner", group: "Project team", org: "Holm's Bakery", resp: "Decides, approves content", links: [], stakeholder: "S1" },
+      { id: "P2", title: "Ali Demir", role: "Shop manager", group: "Project team", org: "Holm's Bakery", resp: "Orders process, staff guide", links: [] },
+      { id: "P3", title: "Freja Lund", role: "Web designer", group: "Agency", org: "Web agency", resp: "Design and build", links: [], stakeholder: "S4" },
+      { id: "P4", title: "Oskar Brandt", role: "Photographer", group: "Agency", org: "Freelance", resp: "Product photos", links: [] },
+    ],
+    stakeholders: S,
+    risks: [
+      risk("R1", "Text and prices arrive late", "Organisational", "The owner writes the content alongside running the shop", "Launch slips into the Easter rush", 4, [0, 3, 1], ["P1", "P2"], "Write content in two short sessions booked in the calendar", ["S1", "DL1"], "P1"),
+      risk("R2", "Online orders clash with the oven plan", "Organisational", "Orders arrive without a daily limit", "Too many cakes for one morning", 3, [0, 0, 3], ["P2"], "Daily order limit in the form", ["S2", "DL2"]),
+      risk("R3", "Payment provider takes long to approve", "External", "The bakery has no online payment account yet", "Pre-orders go live without payment", 2, [1, 2, 0], ["P3"], "Apply in week one; start with pay-at-pick-up", ["S4", "DL2"]),
+      risk("R4", "Customers do not notice the new option", "Commercial", "Most customers know the shop, not the website", "Few online orders", 3, [1, 0, 0], ["P1"], "Sign at the till and a note on receipts", ["S3", "SC1"]),
+    ],
+    decisions: [
+      { id: "D1", title: "Pay online or at pick-up?", status: "Decided", date: "2026-11-20", owners: ["P1"], links: ["R3", "DL2"],
+        options: [
+          { id: "o1", text: "Pay online when ordering", pro: "No unpaid orders", con: "Needs a payment provider", tri: { fin: 1, sched: 2, res: 0 } },
+          { id: "o2", text: "Pay at pick-up first; add online payment later", pro: "Launch is not held up", con: "A few orders may not be collected", tri: { fin: 0, sched: 0, res: 1 } },
+        ], chosen: "o2", why: "Launch before Easter matters more; online payment follows in May." },
+      { id: "D2", title: "How many cake orders per day?", status: "Open", date: "", owners: ["P1", "P2"], owner: "P1", due: "2027-01-15", links: ["R2", "DL2"],
+        options: [
+          { id: "o1", text: "10 a day", pro: "Safe for the oven plan", con: "May sell out on weekends", tri: { fin: 0, sched: 0, res: 0 } },
+          { id: "o2", text: "20 a day with an extra early shift on Saturdays", pro: "More sales", con: "One more shift to staff", tri: { fin: 1, sched: 0, res: 2 } },
+        ] },
+    ],
+    analyses: defaultAnalyses(S, "en"),
+    pGroups: ["Project team", "Agency"],
+    sCats: ["Internal", "Customers", "Partners"],
+    enabled: [...DEFAULT_TOOLS, "decisions"],
+  };
+}
+
+/** The examples, smallest first, with what each shows about how much
+ *  shaping a project needs. The id prefix finds the note again even when
+ *  an example is opened twice (the copy gets a suffix). */
+export const EXAMPLES: { id: string; make: () => Project; name: L10n; note: L10n }[] = [
+  { id: "example-simple", make: simpleExample, name: L("Team summer party", "Sommerfest for teamet"),
+    note: L("A very simple project. A purpose, two success criteria, two deliverables, who is involved and two risks are enough. Shaping it takes about an hour; then you can start.",
+      "Et meget enkelt projekt. Et formål, to succeskriterier, to leverancer, hvem der er med og to risici er nok. Det tager omkring en time at forme; så kan I gå i gang.") },
+  { id: "example-small", make: smallExample, name: L("Bakery website", "Bageriets hjemmeside"),
+    note: L("A small project. A few more people and risks, and a decision log because two choices affect the launch. No budget, schedule or RACI is needed. A day or two of shaping is enough.",
+      "Et lille projekt. Lidt flere personer og risici, og en beslutningslog fordi to valg påvirker lanceringen. Budget, tidsplan og RACI er ikke nødvendige. En dag eller to til at forme det er nok.") },
+  { id: "example", make: exampleProject, name: L("ERP rollout", "ERP-implementering"),
+    note: L("A large project. Many stakeholders, owners and money at stake, so every tool is in use: analyses, decisions, budget, schedule and RACI. Shaping it takes weeks.",
+      "Et stort projekt. Mange interessenter, ejere og penge på spil, så alle værktøjer er i brug: analyser, beslutninger, budget, tidsplan og RACI. Det tager uger at forme.") },
+];
+export const exampleOf = (id: string) => EXAMPLES.find((e) => id === e.id || id.startsWith(e.id + "_"));

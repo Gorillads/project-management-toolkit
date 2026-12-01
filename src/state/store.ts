@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage, type StateStorage } from "zustand/middleware";
 import type { Lang, Project } from "../model/types";
-import { exampleProject, projectFromTemplate } from "../data/projects";
+import { EXAMPLES, exampleProject, projectFromTemplate } from "../data/projects";
 import { syncAllOwners } from "../lib/links";
 import { flattenGoals, syncPurpose } from "../lib/structure";
 import { tplById } from "../data/templates";
@@ -136,15 +136,17 @@ export function repairProject(p: Project): Project {
 }
 
 const firstUi: UiState = { view: "overview", sel: {}, sMode: "list", sCur: "pi", rMode: "one", rSub: "register", rCur: "pxi" };
-const ex = exampleProject();
+// New users get the three examples, smallest first, starting on the
+// simplest so the first thing they see is how little a project may need.
+const examples = EXAMPLES.map((e) => e.make());
 
 export const useStore = create<AppStore>()(
   persist(
     (set, get) => ({
       lang: "da",
-      projects: { [ex.id]: ex },
-      order: [ex.id],
-      activeId: ex.id,
+      projects: Object.fromEntries(examples.map((x) => [x.id, x])),
+      order: examples.map((x) => x.id),
+      activeId: examples[0].id,
       ui: firstUi,
       setLang: (lang) => set({ lang }),
       setUi: (patch) => set({ ui: { ...get().ui, ...patch } }),
@@ -215,14 +217,11 @@ export const useStore = create<AppStore>()(
     }),
     {
       name: STORAGE_KEY,
-      version: 4,
+      version: 5,
       // v2: the app starts simple. Existing projects keep all their data but
       // show only the core tools until add-ons are switched on again.
       migrate: (state, version) => {
         const s = state as { projects?: Record<string, Project> };
-        // v4: the example project is rebuilt as a complete project showing
-        // every feature; a saved copy of the old example is replaced.
-        if (version < 4 && s.projects?.example) { s.projects.example = exampleProject(); return state as AppStore; }
         if (version < 2 && s.projects) for (const p of Object.values(s.projects)) p.enabled = ["overview", "actors", "risks"];
         // v3: the purpose is an item in the Purpose tab, not the Overview's
         // description. Copy the old text into a purpose goal once, put the
@@ -242,6 +241,22 @@ export const useStore = create<AppStore>()(
             old.forEach((g) => (g.parent = rootId));
           } else rootId = goals.find((g) => !g.parent)?.id ?? "";
           for (const c of crits) c.serves = (c.serves ?? []).flatMap((x) => (x === "PURPOSE" ? (rootId ? [rootId] : []) : [x]));
+        }
+        // v4: the example project is rebuilt as a complete project showing
+        // every feature; a saved copy of the old example is replaced.
+        if (version < 4 && s.projects?.example) s.projects.example = exampleProject();
+        // v5: two smaller examples join the ERP one, placed before it, so the
+        // range of how much shaping a project needs is visible.
+        if (version < 5 && s.projects) {
+          const st = state as { projects: Record<string, Project>; order?: string[] };
+          if (st.projects.example?.name === "ERP rollout (example)") st.projects.example.name = "ERP rollout (large example)";
+          const order = st.order ?? Object.keys(st.projects);
+          const add = EXAMPLES.filter((e) => e.id !== "example" && !st.projects[e.id]).map((e) => e.make());
+          const room = Math.max(0, MAX_PROJECTS - order.length);
+          const fresh = add.slice(0, room);
+          fresh.forEach((x) => (st.projects[x.id] = x));
+          const at = order.indexOf("example");
+          st.order = at < 0 ? [...order, ...fresh.map((x) => x.id)] : [...order.slice(0, at), ...fresh.map((x) => x.id), ...order.slice(at)];
         }
         return s as never;
       },

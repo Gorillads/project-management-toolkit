@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useStore } from "../state/store";
 import { t, tv } from "../i18n";
 import { TEMPLATES } from "../data/templates";
-import { R_CATS, exampleProject } from "../data/projects";
+import { EXAMPLES, R_CATS } from "../data/projects";
 import { ListEditor } from "./CategoryEditor";
 import { activeRows, buildProject, groupAdd, groupCount, groupMove, groupRemove, groupRename, initialAnswers, key, previewIds, templateDefaults, type Answers, type GroupList } from "../lib/wizard";
 import { cleanId } from "../lib/links";
@@ -125,7 +125,9 @@ export function NewProjectWizard({ open, templateId, onClose }: { open: boolean;
           </button>
         ))}
       </div>
-      <button type="button" className="link-btn" onClick={() => { addProject(exampleProject()); created.current = true; saveDraft(null); onClose(); }}>{W.q.openExample} →</button>
+      <div className="wz-examples"><span className="muted small">{W.q.openExample}:</span>
+        {EXAMPLES.map((e) => <button key={e.id} type="button" className="link-btn" onClick={() => { addProject(e.make()); created.current = true; saveDraft(null); onClose(); }}>{e.name[lang]} →</button>)}
+      </div>
     </>
   );
   if (step === 1) body = (

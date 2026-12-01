@@ -62,12 +62,23 @@ owner, at most one per task. In the CSV, owners share the Owner column,
 separated by spaces, the primary marked `*` (e.g. `P2* P4
 group:Steering_committee`).
 
-The **example project** (ERP rollout) is a complete project: every tool is
-switched on and filled in, the development checklist is 13 of 13, the logic
-check finds no gaps, and it shows shared and group ownership, open and
-decided decisions, team groups, RACI with group columns, and stakeholder
-analyses. A browser that saved an older version of the example gets the
-new one.
+Three **example projects** show how much shaping different projects need,
+from small to large. Each opens with a note on why it needs that much:
+
+- **Team summer party** (very simple): only the core. One purpose, two
+  success criteria, two deliverables, two people and two risks; about an
+  hour of shaping, then start.
+- **Bakery website** (small): the core plus a decision log. A few more
+  people and risks and two decisions that affect the launch; no budget,
+  schedule or RACI.
+- **ERP rollout** (large): every tool switched on and filled in, with shared
+  and group ownership, stakeholder analyses, decisions, budget, schedule and
+  RACI.
+
+All three pass the development checklist and the logic check. New users
+start on the simplest one; the examples can also be opened from the
+new-project wizard. A browser with saved data gets the two smaller examples
+added next to the ERP one.
 
 ## Arrange each tab
 

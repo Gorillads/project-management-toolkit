@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { EXAMPLES, exampleOf } from "../data/projects";
 import { Board } from "../components/Board";
 import type { SwotItem } from "../model/types";
 import { tv } from "../i18n";
@@ -79,7 +80,21 @@ export function OverviewView() {
           <textarea className="sub-input purpose-input" rows={2} aria-label={T.description} placeholder={T.description} value={p.charter.purpose} onChange={(e) => update((pp) => { pp.charter.purpose = e.target.value; })} />
         </div>
       </div>
-      {p.id === "example" && <div className="card small note">{T.exampleNote}</div>}
+      {(() => {
+        const ex = exampleOf(p.id);
+        if (!ex) return null;
+        return (
+          <div className="card small note ex-note">
+            <div><b>{T.exampleScope}</b> {ex.note[lang]}</div>
+            <div className="ex-range">{EXAMPLES.map((e, i) => {
+              const open = useStore.getState().order.find((id) => exampleOf(id)?.id === e.id);
+              return open && e.id !== ex.id
+                ? <button key={e.id} type="button" className="ex-step" onClick={() => useStore.getState().setActive(open)}>{i + 1}. {e.name[lang]}</button>
+                : <span key={e.id} className={"ex-step" + (e.id === ex.id ? " on" : "")}>{i + 1}. {e.name[lang]}</span>;
+            })}<span className="muted">· {T.exampleNote}</span></div>
+          </div>
+        );
+      })()}
       <Board view="overview" split="1:1" panels={[
       { id: "checklist", title: T.layout.p.checklist, col: "F", node: (() => {
         const steps = readiness(p);
